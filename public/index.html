@@ -5,13 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Locatr — Realtime Map</title>
   <link rel="stylesheet" href="styles.css" />
-  <!-- Leaflet CSS -->
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-    crossorigin=""
-  />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
 </head>
 <body>
   <header>
@@ -35,16 +29,21 @@
       <h2>Who's online</h2>
       <ul id="users"></ul>
     </section>
+
+    <!-- Chat -->
+    <section class="chat">
+      <h2>Chat</h2>
+      <ul id="chatList" class="chat-list"></ul>
+      <form id="chatForm" autocomplete="off">
+        <input id="chatInput" type="text" placeholder="Type a message…" maxlength="500" />
+        <button type="submit">Send</button>
+      </form>
+    </section>
   </main>
 
-  <!-- Socket.IO -->
   <script src="/socket.io/socket.io.js"></script>
-  <!-- Leaflet JS -->
-  <script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-    crossorigin=""
-  ></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
   <script src="script.js" type="module"></script>
 </body>
 </html>
+

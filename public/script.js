@@ -1,4 +1,4 @@
-// Client-side code for realtime map
+// Client-side code for realtime map + chat
 const socket = io();
 
 const nameInput = document.getElementById('nameInput');
@@ -64,7 +64,6 @@ function removeUser(id) {
 
 // Socket events
 socket.on('bootstrap', (all) => {
-  // Center map if any user already has location
   const entries = Object.entries(all);
   let bounds = [];
   for (const [id, u] of entries) {
@@ -77,9 +76,8 @@ socket.on('bootstrap', (all) => {
   if (bounds.length) {
     map.fitBounds(bounds, { padding: [40, 40] });
   } else {
-    map.setView([39.8283, -98.5795], 4); // USA centerish
+    map.setView([39.8283, -98.5795], 4);
   }
-  // Send our name if known
   const name = localStorage.getItem('displayName') || '';
   if (name) socket.emit('hello', { name });
 });
@@ -113,7 +111,6 @@ shareBtn.addEventListener('click', () => {
       const { latitude: lat, longitude: lng, accuracy } = pos.coords;
       statusEl.textContent = `Sharing: ${lat.toFixed(5)}, ${lng.toFixed(5)} (±${Math.round(accuracy)}m)`;
       socket.emit('position', { lat, lng, accuracy });
-      // Smoothly center map on first fix
       if (markers.size === 0) map.setView([lat, lng], 14);
     },
     (err) => {
@@ -123,3 +120,32 @@ shareBtn.addEventListener('click', () => {
   );
   shareBtn.textContent = 'Stop sharing';
 });
+
+// --- Simple chat ---
+const chatList = document.getElementById('chatList');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+
+function addChat(msg) {
+  const li = document.createElement('li');
+  const when = new Date(msg.ts || Date.now()).toLocaleTimeString();
+  li.textContent = `[${when}] ${msg.name || 'Anonymous'}: ${msg.text}`;
+  chatList.appendChild(li);
+  chatList.scrollTop = chatList.scrollHeight;
+}
+
+socket.on('chat:bootstrap', (msgs) => {
+  chatList.innerHTML = '';
+  msgs.forEach(addChat);
+});
+
+socket.on('chat:message', addChat);
+
+chatForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = chatInput.value.trim();
+  if (!text) return;
+  socket.emit('chat:message', { text });
+  chatInput.value = '';
+});
+

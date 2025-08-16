@@ -1,0 +1,54 @@
+// Simple realtime location + chat server using Express + Socket.IO
+import express from 'express';
+import http from 'http';
+import { Server } from 'socket.io';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+// Serve static files
+app.use(express.static(path.join(__dirname, 'public')));
+
+// In-memory store of user locations (resets when server restarts)
+// Map of socketId -> { name, lat, lng, lastSeen, accuracy }
+const users = new Map();
+
+// In-memory chat log (last 50 messages)
+const messages = [];
+
+io.on('connection', (socket) => {
+  // Send current users and recent chat to the newly connected client
+  socket.emit('bootstrap', Object.fromEntries(users));
+  socket.emit('chat:bootstrap', messages.slice(-25));
+
+  socket.on('hello', (payload) => {
+    const info = users.get(socket.id) || {};
+    info.name = (payload?.name || '').toString().trim().slice(0, 30) || 'Anonymous';
+    info.lastSeen = Date.now();
+    users.set(socket.id, info);
+    io.emit('user:update', { id: socket.id, ...info });
+  });
+
+  socket.on('position', (pos) => {
+    const info = users.get(socket.id) || { name: 'Anonymous' };
+    if (typeof pos?.lat === 'number' && typeof pos?.lng === 'number') {
+      info.lat = pos.lat;
+      info.lng = pos.lng;
+      info.accuracy = typeof pos.accuracy === 'number' ? pos.accuracy : undefined;
+      info.lastSeen = Date.now();
+      users.set(socket.id, info);
+      io.emit('user:update', { id: socket.id, ...info });
+    }
+  });
+
+  // --- Chat handlers ---
+  socket.on('chat:message', (payload) => {
+    const text = (payload?.text || '').toString().trim().slice(0, 500);
+    if (!text) return;
+  
