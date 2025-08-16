@@ -88,3 +88,4 @@ npm start
 - If the map is blank, check your internet (OpenStreetMap tiles are fetched online)
 - If location doesn't show, ensure you allowed permission and you're using **https** on the public internet. (Local `http://localhost` is allowed.)
 - If two devices don't see each other, ensure both are on the same network; use your computer's LAN IP (e.g., `http://192.168.1.50:3000`).
+# locatr-starter
